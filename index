@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday from Bubu & Dudu 🐼🐻</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+    :root {
+      --pink: #ffb6c1;
+      --lavender: #e6e6fa;
+      --cream: #fff8f0;
+      --peach: #ffdab9;
+      --soft-brown: #d2b48c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #fff0f5, #f0e6ff, #e0f7fa);
+      min-height: 100vh;
+      overflow: hidden;
+      color: #5a4a42;
+      touch-action: manipulation;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      z-index: 10;
+    }
+    .screen.active { display: flex; opacity: 1; }
+
+    /* Start screen */
+    #start-screen {
+      background: radial-gradient(circle at center, #fff5f8, #f8e8ff);
+    }
+    .tap-card {
+      background: white;
+      border-radius: 28px;
+      padding: 40px 30px;
+      box-shadow: 0 15px 40px rgba(255, 182, 193, 0.4);
+      max-width: 320px;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    h1 { font-size: 1.8rem; margin-bottom: 12px; color: #e91e63; }
+    p { font-size: 1.05rem; line-height: 1.5; margin-bottom: 24px; }
+
+    .big-btn {
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 1.15rem;
+      padding: 16px 36px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 105, 180, 0.4);
+      transition: transform 0.2s;
+    }
+    .big-btn:active { transform: scale(0.95); }
+
+    /* Characters */
+    .characters {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: flex-end;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .char {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.15));
+    }
+    .char.bounce { animation: bounce 0.8s ease infinite alternate; }
+    .char.dance { animation: dance 1.2s ease-in-out infinite; }
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-18px); }
+    }
+    @keyframes dance {
+      0%, 100% { transform: rotate(-6deg) scale(1); }
+      50% { transform: rotate(6deg) scale(1.05); }
+    }
+
+    /* Balloons */
+    .balloons-container {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin: 30px 0;
+    }
+    .balloon {
+      width: 90px;
+      height: 110px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.3s;
+      animation: floatBalloon 3s ease-in-out infinite;
+    }
+    .balloon:nth-child(1) { background: #ff6b6b; animation-delay: 0s; }
+    .balloon:nth-child(2) { background: #4ecdc4; animation-delay: 0.5s; }
+    .balloon:nth-child(3) { background: #ffe66d; animation-delay: 1s; }
+    .balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      width: 2px;
+      height: 30px;
+      background: #999;
+      transform: translateX(-50%);
+    }
+    .balloon.popped { transform: scale(0); opacity: 0; pointer-events: none; }
+
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-15px) rotate(3deg); }
+    }
+
+    /* Polaroid */
+    .polaroid {
+      background: white;
+      padding: 12px 12px 40px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      border-radius: 4px;
+      max-width: 260px;
+      margin: 20px auto;
+      transform: rotate(-2deg);
+      display: none;
+    }
+    .polaroid img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 2px;
+    }
+    .polaroid .msg {
+      margin-top: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #5a4a42;
+    }
+
+    /* Cake */
+    .cake {
+      font-size: 5rem;
+      margin: 20px 0;
+      position: relative;
+    }
+    .candles {
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.8rem;
+      letter-spacing: 8px;
+    }
+
+    /* Gifts */
+    .gifts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 30px;
+    }
+    .gift {
+      width: 90px;
+      height: 90px;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      transition: transform 0.2s;
+      position: relative;
+    }
+    .gift:active { transform: scale(0.9); }
+    .gift.opened { opacity: 0.4; pointer-events: none; }
+
+    .surprise {
+      position: fixed;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 100;
+      animation: fly 1.5s ease-out forwards;
+    }
+    @keyframes fly {
+      0% { transform: translate(0,0) scale(0.5); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.2); opacity: 0; }
+    }
+
+    .prompt {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 10px 0 20px;
+      color: #c2185b;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== EASY CUSTOMIZATION ==================== -->
+  <script>
+    // ★★★ EDIT THIS SECTION ONLY ★★★
+    const CONFIG = {
+      birthdayPersonName: "Alex",          // Change the name here
+
+      // 3 Memory Balloons – replace photo URLs with your own images
+      balloons: [
+        {
+          photo: "https://picsum.photos/id/1015/400/400",  // ← replace with your photo URL
+          message: "Remember our first adventure together? ❤️"
+        },
+        {
+          photo: "https://picsum.photos/id/1016/400/400",
+          message: "You make every day brighter. Happy Birthday!"
+        },
+        {
+          photo: "https://picsum.photos/id/1018/400/400",
+          message: "Here's to more laughs and memories with you 🐼🐻"
+        }
+      ],
+
+      // Character images (replace with authentic transparent PNGs/GIFs of Bubu & Dudu)
+      // Current ones are public placeholders from open projects – swap for real stickers!
+      bubuImg: "https://raw.githubusercontent.com/dipanshurdev/bubu-dudu/main/public/gifs/maangoi-bubu.gif",
+      duduImg: "https://raw.githubusercontent.com/dipanshurdev/bubu-dudu/main/public/gifs/crying-dudu.gif", // temporary – replace with happy Dudu
+      // Better: download authentic stickers and host them, then put the URLs here
+    };
+  </script>
+  <!-- ============================================================ -->
+
+  <!-- START SCREEN -->
+  <div id="start-screen" class="screen active">
+    <div class="tap-card">
+      <div style="font-size: 3rem; margin-bottom: 10px;">🐼🐻</div>
+      <h1>Happy Birthday!</h1>
+      <p>A special surprise from Bubu & Dudu is waiting for you…</p>
+      <button class="big-btn" id="start-btn">Tap to Open 🎁</button>
+    </div>
+  </div>
+
+  <!-- SCENE 1: Welcome Party -->
+  <div id="scene1" class="screen">
+    <h1>Happy Birthday <span id="name1"></span>! 🎉</h1>
+    <p class="prompt">Bubu & Dudu are celebrating you!</p>
+    <div class="characters">
+      <img id="bubu1" class="char bounce" alt="Bubu" />
+      <img id="dudu1" class="char dance" alt="Dudu" />
+    </div>
+    <p style="font-size: 1.3rem; margin-top: 10px;">🎉 🎈 🥳 🎊</p>
+  </div>
+
+  <!-- SCENE 2: Balloons -->
+  <div id="scene2" class="screen">
+    <h1>Pop the Memory Balloons!</h1>
+    <p class="prompt">Tap each balloon to reveal a special memory 💕</p>
+    <div class="balloons-container" id="balloons"></div>
+    <div class="polaroid" id="polaroid">
+      <img id="polaroid-img" src="" alt="Memory" />
+      <div class="msg" id="polaroid-msg"></div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: Cake -->
+  <div id="scene3" class="screen">
+    <h1>Make a Wish! 🎂</h1>
+    <div class="cake">
+      <div class="candles" id="candles">🕯️🕯️🕯️</div>
+      🎂
+    </div>
+    <div class="characters">
+      <img id="bubu3" class="char" alt="Bubu" />
+      <img id="dudu3" class="char" alt="Dudu" />
+    </div>
+    <p id="cake-text" class="prompt">Bubu & Dudu are helping blow out the candles…</p>
+  </div>
+
+  <!-- SCENE 4: Gifts -->
+  <div id="scene4" class="screen">
+    <h1>Gift Time! 🎁</h1>
+    <p class="prompt">Tap the gifts to open your surprises!</p>
+    <div class="gifts" id="gifts">
+      <div class="gift" data-items="🍫 🌹 💌 ✨">🎁</div>
+      <div class="gift" data-items="🧸 💖 🍪 🌸">🎁</div>
+      <div class="gift" data-items="🎀 🧁 💕 ⭐">🎁</div>
+      <div class="gift" data-items="🐼 🐻 🎉 🥳">🎁</div>
+    </div>
+    <p style="margin-top: 40px; font-size: 1.2rem;">With love from Bubu & Dudu 🐼🐻</p>
+  </div>
+
+  <!-- Hidden audio elements -->
+  <audio id="bg-music" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg"> <!-- replace with cute birthday track -->
+  </audio>
+  <audio id="pop-sound">
+    <source src="https://actions.google.com/sounds/v1/cartoon/pop.ogg" type="audio/ogg">
+  </audio>
+  <audio id="cheer-sound">
+    <source src="https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg" type="audio/ogg">
+  </audio>
+
+  <script>
+    // ========== CORE LOGIC ==========
+    const startBtn = document.getElementById('start-btn');
+    const bgMusic = document.getElementById('bg-music');
+    const popSound = document.getElementById('pop-sound');
+    const cheerSound = document.getElementById('cheer-sound');
+
+    // Set name and images
+    document.getElementById('name1').textContent = CONFIG.birthdayPersonName;
+    document.getElementById('bubu1').src = CONFIG.bubuImg;
+    document.getElementById('dudu1').src = CONFIG.duduImg;
+    document.getElementById('bubu3').src = CONFIG.bubuImg;
+    document.getElementById('dudu3').src = CONFIG.duduImg;
+
+    let poppedCount = 0;
+    let currentScene = 0;
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => {
+        s.classList.remove('active');
+      });
+      const el = document.getElementById(id);
+      el.classList.add('active');
+    }
+
+    function burstConfetti(particleCount = 120) {
+      confetti({
+        particleCount,
+        spread: 80,
+        origin: { y: 0.6 },
+        colors: ['#ff9a9e', '#fad0c4', '#a18cd1', '#fbc2eb', '#84fab0']
+      });
+    }
+
+    // START
+    startBtn.addEventListener('click', () => {
+      bgMusic.volume = 0.35;
+      bgMusic.play().catch(() => {});
+      showScreen('scene1');
+      burstConfetti(150);
+      // Auto transition after ~5.5 seconds
+      setTimeout(() => {
+        showScreen('scene2');
+        createBalloons();
+      }, 5500);
+    });
+
+    // BALLOONS
+    function createBalloons() {
+      const container = document.getElementById('balloons');
+      container.innerHTML = '';
+      CONFIG.balloons.forEach((b, i) => {
+        const balloon = document.createElement('div');
+        balloon.className = 'balloon';
+        balloon.dataset.index = i;
+        balloon.addEventListener('click', () => popBalloon(balloon, b));
+        container.appendChild(balloon);
+      });
+    }
+
+    function popBalloon(el, data) {
+      if (el.classList.contains('popped')) return;
+      el.classList.add('popped');
+      popSound.currentTime = 0;
+      popSound.play().catch(() => {});
+      burstConfetti(80);
+
+      const polaroid = document.getElementById('polaroid');
+      document.getElementById('polaroid-img').src = data.photo;
+      document.getElementById('polaroid-msg').textContent = data.message;
+      polaroid.style.display = 'block';
+
+      poppedCount++;
+      if (poppedCount >= 3) {
+        setTimeout(() => {
+          polaroid.style.display = 'none';
+          showScreen('scene3');
+          runCakeScene();
+        }, 3200);
+      }
+    }
+
+    // CAKE SCENE (automatic)
+    function runCakeScene() {
+      const candles = document.getElementById('candles');
+      const text = document.getElementById('cake-text');
+      const bubu = document.getElementById('bubu3');
+      const dudu = document.getElementById('dudu3');
+
+      bubu.classList.add('bounce');
+      dudu.classList.add('dance');
+
+      setTimeout(() => {
+        text.textContent = "Blow... 💨";
+        candles.style.opacity = '0.3';
+      }, 2000);
+
+      setTimeout(() => {
+        candles.textContent = '';
+        text.textContent = "Yay! Candles out! 🎉";
+        burstConfetti(180);
+        cheerSound.play().catch(() => {});
+      }, 3500);
+
+      setTimeout(() => {
+        text.textContent = "Time to cut the cake together!";
+      }, 5500);
+
+      setTimeout(() => {
+        text.textContent = "Happy Birthday again! 🥳";
+        burstConfetti(100);
+      }, 7500);
+
+      setTimeout(() => {
+        showScreen('scene4');
+      }, 10000);
+    }
+
+    // GIFTS
+    document.querySelectorAll('.gift').forEach(gift => {
+      gift.addEventListener('click', () => {
+        if (gift.classList.contains('opened')) return;
+        gift.classList.add('opened');
+        popSound.currentTime = 0;
+        popSound.play().catch(() => {});
+        burstConfetti(60);
+
+        const items = gift.dataset.items.split(' ');
+        items.forEach((item, i) => {
+          setTimeout(() => {
+            const s = document.createElement('div');
+            s.className = 'surprise';
+            s.textContent = item;
+            s.style.left = (gift.getBoundingClientRect().left + 30) + 'px';
+            s.style.top = (gift.getBoundingClientRect().top + 30) + 'px';
+            const angle = (Math.random() - 0.5) * 120;
+            const dist = 120 + Math.random() * 100;
+            s.style.setProperty('--tx', Math.cos(angle * Math.PI/180) * dist + 'px');
+            s.style.setProperty('--ty', Math.sin(angle * Math.PI/180) * dist - 80 + 'px');
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 1600);
+          }, i * 80);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
