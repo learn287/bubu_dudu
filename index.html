@@ -10,28 +10,29 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-    body {
-      font-family: 'Nunito', sans-serif;
-      background: #2c1e18;
+    html, body {
+      width: 100%;
+      height: 100%;
       min-height: 100vh;
+      font-family: 'Nunito', sans-serif;
+      background: #f3d2b3;
       overflow: hidden;
       color: #4a3222;
       touch-action: manipulation;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     /* ==================== COZY PARTY ROOM STAGE ==================== */
     .room-stage {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       max-width: 900px;
+      margin: 0 auto;
       overflow: hidden;
       background: linear-gradient(180deg, #f9e6cf 0%, #f3d2b3 68%, #c68b59 68%, #a66e3e 100%);
-      box-shadow: 0 0 60px rgba(0,0,0,0.6);
-      transition: filter 1s ease;
+      box-shadow: 0 0 60px rgba(0,0,0,0.35);
+      transition: background 1s ease;
     }
 
     /* Warm candlelit ambiance during cake scene */
@@ -224,7 +225,11 @@
     }
 
     /* Start Screen Card */
-    #start-screen { justify-content: center; background: rgba(44, 30, 24, 0.45); backdrop-filter: blur(3px); }
+    #start-screen {
+      justify-content: center;
+      background: rgba(44, 30, 24, 0.35);
+      backdrop-filter: blur(2px);
+    }
     .tap-card {
       background: #fffaf0;
       border: 4px solid #5c3a21;
@@ -271,7 +276,7 @@
       position: relative;
       width: 100%;
       max-width: 480px;
-      height: 290px;
+      height: 260px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -279,8 +284,8 @@
     }
 
     .char-actor {
-      width: 155px;
-      height: 185px;
+      width: 150px;
+      height: 180px;
       position: relative;
       z-index: 8;
       transition: transform 0.5s ease;
@@ -349,3 +354,702 @@
       bottom: -9px;
       left: 50%;
       transform: translateX(-50%);
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 9px solid #5c3a21;
+    }
+    .balloon-item::after {
+      content: '';
+      position: absolute;
+      bottom: -36px;
+      left: 50%;
+      width: 2.5px;
+      height: 28px;
+      background: #5c3a21;
+    }
+    .balloon-item.popped {
+      transform: scale(1.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease-out;
+    }
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-14px) rotate(3deg); }
+    }
+
+    /* Polaroid Memory Card */
+    .polaroid-card {
+      background: #fffaf0;
+      border: 3.5px solid #5c3a21;
+      border-radius: 14px;
+      padding: 10px 10px 18px;
+      width: 265px;
+      box-shadow: 0 10px 0 rgba(92, 58, 33, 0.35);
+      display: none;
+      z-index: 20;
+      animation: popCard 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popCard {
+      from { transform: scale(0.5) rotate(-6deg); opacity: 0; }
+      to { transform: scale(1) rotate(-1deg); opacity: 1; }
+    }
+    .polaroid-card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2.5px solid #5c3a21;
+      background: #ffe5ec;
+    }
+    .polaroid-card .msg {
+      margin-top: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #5c3a21;
+    }
+
+    /* ==================== SCENE 3: STRAWBERRY CAKE ==================== */
+    .cake-centerpiece {
+      position: relative;
+      width: 150px;
+      height: 135px;
+      margin: 0 -14px 4px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .candle-flame {
+      transform-origin: center bottom;
+      animation: flicker 0.35s infinite alternate;
+    }
+    @keyframes flicker {
+      from { transform: scale(0.92) rotate(-3deg); }
+      to { transform: scale(1.08) rotate(3deg); }
+    }
+    .cake-knife {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 58px;
+      opacity: 0;
+      transform: translate(15px, -20px) rotate(-25deg);
+      transition: all 0.7s ease;
+      z-index: 15;
+    }
+    .cake-knife.cutting {
+      opacity: 1;
+      transform: translate(-24px, 24px) rotate(-10deg);
+    }
+
+    /* ==================== SCENE 4: GIFTS ==================== */
+    .gifts-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      z-index: 15;
+      margin-top: 8px;
+    }
+    .gift-box {
+      width: 78px;
+      height: 78px;
+      background: #ff8fa3;
+      border: 3.5px solid #5c3a21;
+      border-radius: 14px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      box-shadow: 0 6px 0 #5c3a21;
+      transition: transform 0.2s;
+    }
+    .gift-box:nth-child(2) { background: #ffd166; }
+    .gift-box:nth-child(3) { background: #72efdd; }
+    .gift-box:nth-child(4) { background: #cdb4db; }
+    .gift-box:active { transform: translateY(3px); box-shadow: 0 3px 0 #5c3a21; }
+    .gift-box.opened {
+      background: #fffaf0;
+      box-shadow: 0 3px 0 #5c3a21;
+      cursor: default;
+    }
+
+    .treasure-shelf {
+      background: rgba(255, 250, 240, 0.92);
+      border: 3px solid #5c3a21;
+      border-radius: 20px;
+      padding: 10px 16px;
+      min-height: 54px;
+      width: 90%;
+      max-width: 360px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.65rem;
+      z-index: 15;
+    }
+
+    .flying-item {
+      position: fixed;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 100;
+      animation: flyOut 1.3s ease-out forwards;
+    }
+    @keyframes flyOut {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.3); opacity: 0; }
+    }
+
+    /* Customizer Modal */
+    #modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 30, 24, 0.7);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #modal.open { display: flex; }
+    .modal-box {
+      background: #fffaf0;
+      border: 4px solid #5c3a21;
+      border-radius: 24px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      max-height: 85vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+    .modal-box h3 { font-family: 'Fredoka', sans-serif; color: #d94e67; margin-bottom: 10px; }
+    .modal-box label { display: block; font-size: 0.85rem; font-weight: 800; margin-top: 10px; color: #5c3a21; }
+    .modal-box input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 2px solid #5c3a21;
+      border-radius: 10px;
+      margin-top: 4px;
+      font-family: inherit;
+    }
+    .modal-box input[type="file"] { margin-top: 4px; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+
+  <button id="edit-trigger">📷 Add Photos</button>
+
+  <div class="room-stage" id="room-stage">
+    <div class="candle-glow"></div>
+
+    <!-- Festive Bunting Flags -->
+    <svg class="bunting-svg" viewBox="0 0 600 90" preserveAspectRatio="none">
+      <path d="M-10,12 Q150,52 300,26 Q450,52 610,12" fill="none" stroke="#5c3a21" stroke-width="4" />
+      <polygon points="35,23 65,28 47,56" fill="#ff758f" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round" />
+      <polygon points="95,32 125,35 108,63" fill="#ffd166" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round" />
+      <polygon points="155,36 185,36 170,65" fill="#72efdd" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round" />
+      <polygon points="215,34 245,31 232,60" fill="#cdb4db" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round" />
+      <polygon points="355,31 385,34 368,60" fill="#ff758f" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round" />
+      <polygon points="415,36 445,36 430,65" fill="#ffd166" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round" />
+      <polygon points="475,35 505,32 492,63" fill="#72efdd" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round" />
+      <polygon points="535,28 565,23 553,56" fill="#cdb4db" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round" />
+    </svg>
+
+    <!-- Starry Night Window & Curtains -->
+    <div class="curtain-left"></div>
+    <div class="window-frame">
+      <div class="moon"></div>
+      <div class="star" style="width:4px;height:4px;top:25px;left:30px;"></div>
+      <div class="star" style="width:3px;height:3px;top:55px;left:65px;animation-delay:0.6s;"></div>
+      <div class="star" style="width:4px;height:4px;top:35px;left:110px;animation-delay:1.1s;"></div>
+      <div class="star" style="width:3px;height:3px;top:110px;left:40px;animation-delay:0.3s;"></div>
+      <div class="star" style="width:4px;height:4px;top:125px;left:155px;animation-delay:0.9s;"></div>
+      <div class="window-cross-h"></div>
+      <div class="window-cross-v"></div>
+    </div>
+    <div class="curtain-right"></div>
+
+    <!-- Potted Plant -->
+    <svg class="plant-decor" viewBox="0 0 80 120">
+      <ellipse cx="40" cy="52" rx="14" ry="26" fill="#52b788" stroke="#5c3a21" stroke-width="3" transform="rotate(-22 40 52)" />
+      <ellipse cx="45" cy="48" rx="14" ry="26" fill="#74c69d" stroke="#5c3a21" stroke-width="3" transform="rotate(20 45 48)" />
+      <ellipse cx="40" cy="42" rx="12" ry="25" fill="#40916c" stroke="#5c3a21" stroke-width="3" />
+      <polygon points="22,72 58,72 52,112 28,112" fill="#d4a373" stroke="#5c3a21" stroke-width="3.5" stroke-linejoin="round" />
+      <rect x="18" y="66" width="44" height="9" rx="4" fill="#e6ccb2" stroke="#5c3a21" stroke-width="3" />
+    </svg>
+
+    <div class="floor-rug"></div>
+
+    <!-- START OVERLAY -->
+    <div id="start-screen" class="screen active">
+      <div class="tap-card">
+        <div style="font-size: 2.8rem; margin-bottom: 6px;">🐼🎂🐻</div>
+        <h1>Happy Birthday!</h1>
+        <p>Bubu & Dudu decorated the room for your special surprise…</p>
+        <button class="big-btn" id="start-btn">Open Surprise 🎁</button>
+      </div>
+    </div>
+
+    <!-- SCENE 1: WELCOME & PARTY HORNS -->
+    <div id="scene1" class="screen">
+      <div class="story-banner">
+        <h1>Happy Birthday <span id="name1">Alex</span>! 🎉</h1>
+        <p>Bubu & Dudu are celebrating you with balloons & party horns!</p>
+      </div>
+
+      <div class="stage-center">
+        <div class="char-actor bounce-happy" id="bubu-s1"></div>
+        <div class="horn-burst" style="left: 44%;">🎺✨</div>
+        <div class="char-actor wiggle-happy" id="dudu-s1"></div>
+      </div>
+    </div>
+
+    <!-- SCENE 2: POP 3 MEMORY BALLOONS -->
+    <div id="scene2" class="screen">
+      <div class="story-banner">
+        <h1>Pop the 3 Balloons! 🎈</h1>
+        <p id="balloon-prompt">Tap each balloon to reveal a special memory</p>
+      </div>
+
+      <div class="balloons-row" id="balloons"></div>
+
+      <div class="polaroid-card" id="polaroid">
+        <img id="polaroid-img" src="" alt="Memory" />
+        <div class="msg" id="polaroid-msg"></div>
+      </div>
+
+      <div class="stage-center" style="height: 155px;">
+        <div class="char-actor wiggle-happy" style="width: 115px; height: 140px;" id="bubu-s2"></div>
+        <div class="char-actor bounce-happy" style="width: 115px; height: 140px;" id="dudu-s2"></div>
+      </div>
+    </div>
+
+    <!-- SCENE 3: AUTOMATIC CAKE CUTTING CELEBRATION -->
+    <div id="scene3" class="screen">
+      <div class="story-banner">
+        <h1>Make a Wish! 🎂</h1>
+        <p id="cake-text">Bubu & Dudu lit the birthday candle…</p>
+      </div>
+
+      <div class="stage-center">
+        <div class="char-actor" id="bubu-s3"></div>
+
+        <!-- Strawberry Birthday Cake -->
+        <div class="cake-centerpiece">
+          <svg class="cake-knife" id="cake-knife" viewBox="0 0 80 40">
+            <path d="M5,22 L48,14 L52,24 L8,28 Z" fill="#e9ecef" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round" />
+            <rect x="48" y="13" width="24" height="11" rx="5" fill="#ff758f" stroke="#5c3a21" stroke-width="3" />
+          </svg>
+
+          <svg id="cake-svg" width="145" height="130" viewBox="0 0 150 135">
+            <ellipse cx="75" cy="122" rx="68" ry="10" fill="#fff" stroke="#5c3a21" stroke-width="3.5" />
+            <rect x="22" y="84" width="106" height="36" rx="10" fill="#ffe5b4" stroke="#5c3a21" stroke-width="3.5" />
+            <path d="M22,96 Q38,106 52,96 Q68,106 82,96 Q98,106 112,96 Q122,102 128,96 L128,88 Q128,84 120,84 L30,84 Q22,84 22,88 Z" fill="#fffaf0" stroke="#5c3a21" stroke-width="3" />
+            <rect x="34" y="54" width="82" height="32" rx="9" fill="#ffd6a5" stroke="#5c3a21" stroke-width="3.5" />
+            <path d="M34,64 Q48,73 60,64 Q75,73 90,64 Q104,73 116,64 L116,58 Q116,54 108,54 L42,54 Q34,54 34,58 Z" fill="#fffaf0" stroke="#5c3a21" stroke-width="3" />
+            <path d="M46,54 C42,42 54,42 50,54 Z" fill="#ff4d6d" stroke="#5c3a21" stroke-width="2.5" />
+            <path d="M62,54 C58,41 70,41 66,54 Z" fill="#ff4d6d" stroke="#5c3a21" stroke-width="2.5" />
+            <path d="M84,54 C80,41 92,41 88,54 Z" fill="#ff4d6d" stroke="#5c3a21" stroke-width="2.5" />
+            <path d="M100,54 C96,42 108,42 104,54 Z" fill="#ff4d6d" stroke="#5c3a21" stroke-width="2.5" />
+            <rect x="71" y="28" width="8" height="26" rx="3" fill="#72efdd" stroke="#5c3a21" stroke-width="2.5" />
+            <g id="candle-flame" class="candle-flame">
+              <path d="M75,8 C82,17 81,25 75,26 C69,25 68,17 75,8 Z" fill="#ffb703" stroke="#5c3a21" stroke-width="2" />
+              <path d="M75,14 C78,19 78,23 75,24 C72,23 72,19 75,14 Z" fill="#fff3b0" />
+            </g>
+            <line id="cake-slice-line" x1="75" y1="54" x2="88" y2="118" stroke="#5c3a21" stroke-width="3" stroke-dasharray="4 3" opacity="0" />
+          </svg>
+        </div>
+
+        <div class="char-actor" id="dudu-s3"></div>
+      </div>
+    </div>
+
+    <!-- SCENE 4: GIFT OPENING TIME -->
+    <div id="scene4" class="screen">
+      <div class="story-banner">
+        <h1>Gift Opening Time! 🎁</h1>
+        <p>Tap each gift box to open your surprises!</p>
+      </div>
+
+      <div class="gifts-row" id="gifts">
+        <div class="gift-box" data-items="🍫 🌹 💌 ✨">🎁</div>
+        <div class="gift-box" data-items="🧸 💖 🍪 🌸">🎁</div>
+        <div class="gift-box" data-items="🎀 🧁 💕 ⭐">🎁</div>
+        <div class="gift-box" data-items="🐼 🐻 👑 🥳">🎁</div>
+      </div>
+
+      <div class="treasure-shelf" id="unlocked-tray">
+        <span style="font-size: 0.9rem; font-weight: 700; color: #8c6d53;">Tap the gifts above to collect your surprises!</span>
+      </div>
+
+      <div class="stage-center" style="height: 155px;">
+        <div class="char-actor bounce-happy" style="width: 115px; height: 140px;" id="bubu-s4"></div>
+        <div class="char-actor wiggle-happy" style="width: 115px; height: 140px;" id="dudu-s4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo & Name Customizer Modal -->
+  <div id="modal">
+    <div class="modal-box">
+      <h3>Customize Birthday Surprise ✨</h3>
+      <label>Birthday Person's Name:</label>
+      <input type="text" id="input-name" />
+
+      <label>Balloon 1 Photo & Message:</label>
+      <input type="file" accept="image/*" id="file-0" />
+      <input type="text" id="msg-0" />
+
+      <label>Balloon 2 Photo & Message:</label>
+      <input type="file" accept="image/*" id="file-1" />
+      <input type="text" id="msg-1" />
+
+      <label>Balloon 3 Photo & Message:</label>
+      <input type="file" accept="image/*" id="file-2" />
+      <input type="text" id="msg-2" />
+
+      <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+        <button class="big-btn" style="padding: 9px 22px; font-size: 0.95rem;" id="save-custom">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function makeMemoryCardSvg(emoji, subtitle) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><rect width='100%' height='100%' fill='#ffe5ec'/><text x='50%' y='45%' font-size='52' text-anchor='middle' dominant-baseline='middle'>${emoji}</text><text x='50%' y='78%' font-family='sans-serif' font-size='15' font-weight='bold' fill='#5c3a21' text-anchor='middle'>${subtitle}</text></svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    // ★★★ EDIT YOUR NAME, PHOTOS & MESSAGES HERE ★★★
+    const CONFIG = {
+      birthdayPersonName: "Alex",
+      bubuCustomImg: "",
+      duduCustomImg: "",
+      balloons: [
+        {
+          photo: makeMemoryCardSvg("🐼❤️🐻", "Tap Add Photos at top right!"),
+          message: "Remember our favorite memory together? ❤️"
+        },
+        {
+          photo: makeMemoryCardSvg("🎂✨🎈", "Memory #2"),
+          message: "You make every single day brighter. Happy Birthday!"
+        },
+        {
+          photo: makeMemoryCardSvg("🥳🎁💖", "Memory #3"),
+          message: "Here is to endless laughs & adventures together 🐼🐻"
+        }
+      ]
+    };
+
+    const BUBU_SVG = `
+      <svg viewBox="0 0 180 210">
+        <ellipse cx="68" cy="192" rx="15" ry="9" fill="#3b2820" />
+        <ellipse cx="112" cy="192" rx="15" ry="9" fill="#3b2820" />
+        <path d="M54,122 L126,122 L136,184 Q112,190 90,184 Q68,190 44,184 Z" fill="#f7a8b8" stroke="#4a2e20" stroke-width="4.5" stroke-linejoin="round" />
+        <path d="M72,122 Q81,132 90,124 Q99,132 108,122" fill="#ffc2d1" stroke="#4a2e20" stroke-width="3.5" />
+        <ellipse cx="46" cy="144" rx="12" ry="18" transform="rotate(22 46 144)" fill="#fff" stroke="#4a2e20" stroke-width="4.5" />
+        <ellipse cx="134" cy="144" rx="12" ry="18" transform="rotate(-22 134 144)" fill="#fff" stroke="#4a2e20" stroke-width="4.5" />
+        <circle cx="44" cy="46" r="19" fill="#3b2820" />
+        <circle cx="136" cy="46" r="19" fill="#3b2820" />
+        <ellipse cx="90" cy="84" rx="58" ry="48" fill="#ffffff" stroke="#4a2e20" stroke-width="4.5" />
+        <polygon points="72,38 90,6 108,38" fill="#72efdd" stroke="#4a2e20" stroke-width="4" stroke-linejoin="round" />
+        <line x1="78" y1="26" x2="102" y2="26" stroke="#fff" stroke-width="3" />
+        <circle cx="90" cy="6" r="6" fill="#ffd166" stroke="#4a2e20" stroke-width="3" />
+        <circle cx="66" cy="84" r="6.5" fill="#3b2820" />
+        <circle cx="64" cy="82" r="2" fill="#fff" />
+        <circle cx="114" cy="84" r="6.5" fill="#3b2820" />
+        <circle cx="112" cy="82" r="2" fill="#fff" />
+        <ellipse cx="52" cy="96" rx="11" ry="7" fill="#ff9ebb" opacity="0.85" />
+        <ellipse cx="128" cy="96" rx="11" ry="7" fill="#ff9ebb" opacity="0.85" />
+        <path d="M82,91 Q86,96 90,91 Q94,96 98,91" fill="none" stroke="#3b2820" stroke-width="3.5" stroke-linecap="round" />
+      </svg>`;
+
+    const DUDU_SVG = `
+      <svg viewBox="0 0 180 210">
+        <ellipse cx="68" cy="192" rx="15" ry="9" fill="#b07d4f" stroke="#4a2e20" stroke-width="4" />
+        <ellipse cx="112" cy="192" rx="15" ry="9" fill="#b07d4f" stroke="#4a2e20" stroke-width="4" />
+        <rect x="56" y="166" width="68" height="22" rx="6" fill="#3d5a80" stroke="#4a2e20" stroke-width="4" />
+        <path d="M52,122 L128,122 L132,170 L48,170 Z" fill="#f77f00" stroke="#4a2e20" stroke-width="4.5" stroke-linejoin="round" />
+        <ellipse cx="44" cy="142" rx="12" ry="18" transform="rotate(24 44 142)" fill="#b07d4f" stroke="#4a2e20" stroke-width="4.5" />
+        <ellipse cx="136" cy="136" rx="12" ry="18" transform="rotate(-38 136 136)" fill="#b07d4f" stroke="#4a2e20" stroke-width="4.5" />
+        <circle cx="44" cy="46" r="18" fill="#b07d4f" stroke="#4a2e20" stroke-width="4.5" />
+        <circle cx="44" cy="46" r="9" fill="#e6ccb2" />
+        <circle cx="136" cy="46" r="18" fill="#b07d4f" stroke="#4a2e20" stroke-width="4.5" />
+        <circle cx="136" cy="46" r="9" fill="#e6ccb2" />
+        <ellipse cx="90" cy="84" rx="58" ry="48" fill="#b07d4f" stroke="#4a2e20" stroke-width="4.5" />
+        <polygon points="104,42 128,12 138,48" fill="#ff758f" stroke="#4a2e20" stroke-width="4" stroke-linejoin="round" />
+        <line x1="112" y1="32" x2="133" y2="36" stroke="#ffd166" stroke-width="4" />
+        <circle cx="128" cy="12" r="6" fill="#72efdd" stroke="#4a2e20" stroke-width="3" />
+        <circle cx="66" cy="84" r="6.5" fill="#3b2820" />
+        <circle cx="64" cy="82" r="2" fill="#fff" />
+        <circle cx="114" cy="84" r="6.5" fill="#3b2820" />
+        <circle cx="112" cy="82" r="2" fill="#fff" />
+        <ellipse cx="52" cy="96" rx="11" ry="7" fill="#f28482" opacity="0.75" />
+        <ellipse cx="128" cy="96" rx="11" ry="7" fill="#f28482" opacity="0.75" />
+        <path d="M82,91 Q86,96 90,91 Q94,96 98,91" fill="none" stroke="#3b2820" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M84,94 Q90,104 96,94 Z" fill="#ff758f" stroke="#3b2820" stroke-width="2.5" />
+      </svg>`;
+
+    try {
+      const saved = localStorage.getItem('bubu_dudu_cozy_bday');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        CONFIG.birthdayPersonName = parsed.birthdayPersonName || CONFIG.birthdayPersonName;
+        if (parsed.balloons) CONFIG.balloons = parsed.balloons;
+      }
+    } catch (e) {}
+
+    function renderCharacters() {
+      document.getElementById('name1').textContent = CONFIG.birthdayPersonName;
+      ['bubu-s1', 'bubu-s2', 'bubu-s3', 'bubu-s4'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = CONFIG.bubuCustomImg ? `<img src="${CONFIG.bubuCustomImg}" alt="Bubu" />` : BUBU_SVG;
+      });
+      ['dudu-s1', 'dudu-s2', 'dudu-s3', 'dudu-s4'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = CONFIG.duduCustomImg ? `<img src="${CONFIG.duduCustomImg}" alt="Dudu" />` : DUDU_SVG;
+      });
+    }
+    renderCharacters();
+
+    let audioCtx;
+    function initAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playPop() {
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
+    function playBirthdayTune() {
+      try {
+        initAudio();
+        const notes = [
+          [261.6, 0.25], [261.6, 0.25], [293.7, 0.5], [261.6, 0.5], [349.2, 0.5], [329.6, 0.9],
+          [261.6, 0.25], [261.6, 0.25], [293.7, 0.5], [261.6, 0.5], [392.0, 0.5], [349.2, 0.9]
+        ];
+        let t = audioCtx.currentTime + 0.1;
+        notes.forEach(([freq, dur]) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+          t += dur + 0.04;
+        });
+      } catch (e) {}
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (target) target.classList.add('active');
+    }
+
+    function burstConfetti(particleCount = 120) {
+      try {
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount,
+            spread: 80,
+            origin: { y: 0.55 },
+            colors: ['#ff758f', '#ffd166', '#72efdd', '#cdb4db', '#ff9ebb']
+          });
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      playBirthdayTune();
+      showScreen('scene1');
+      burstConfetti(140);
+
+      setTimeout(() => {
+        showScreen('scene2');
+        createBalloons();
+      }, 5200);
+    });
+
+    let poppedCount = 0;
+    function createBalloons() {
+      const container = document.getElementById('balloons');
+      container.innerHTML = '';
+      CONFIG.balloons.forEach((b, i) => {
+        const balloon = document.createElement('div');
+        balloon.className = 'balloon-item';
+        balloon.textContent = i + 1;
+        balloon.addEventListener('click', () => popBalloon(balloon, b));
+        container.appendChild(balloon);
+      });
+    }
+
+    function popBalloon(el, data) {
+      if (el.classList.contains('popped')) return;
+      el.classList.add('popped');
+      playPop();
+      burstConfetti(70);
+
+      const polaroid = document.getElementById('polaroid');
+      document.getElementById('polaroid-img').src = data.photo;
+      document.getElementById('polaroid-msg').textContent = data.message;
+      polaroid.style.display = 'block';
+
+      poppedCount++;
+      if (poppedCount >= 3) {
+        document.getElementById('balloon-prompt').textContent = "All memories unlocked! Time for cake… 🎂";
+        setTimeout(() => {
+          polaroid.style.display = 'none';
+          showScreen('scene3');
+          runCakeScene();
+        }, 4200);
+      }
+    }
+
+    function runCakeScene() {
+      const room = document.getElementById('room-stage');
+      const flame = document.getElementById('candle-flame');
+      const knife = document.getElementById('cake-knife');
+      const sliceLine = document.getElementById('cake-slice-line');
+      const text = document.getElementById('cake-text');
+      const bubu = document.getElementById('bubu-s3');
+      const dudu = document.getElementById('dudu-s3');
+
+      room.classList.add('candle-mode');
+      bubu.classList.add('wiggle-happy');
+      dudu.classList.add('wiggle-happy');
+
+      setTimeout(() => {
+        text.textContent = "1... 2... 3... Blow out the candle! 💨";
+      }, 2200);
+
+      setTimeout(() => {
+        flame.style.opacity = '0';
+        text.textContent = "Yay! Wish made! ✨";
+        burstConfetti(140);
+      }, 3800);
+
+      setTimeout(() => {
+        text.textContent = "Bubu & Dudu are cutting the cake together! 🔪🎂";
+        knife.classList.add('cutting');
+        playBirthdayTune();
+      }, 5400);
+
+      setTimeout(() => {
+        sliceLine.style.opacity = '1';
+        knife.classList.remove('cutting');
+        room.classList.remove('candle-mode');
+        bubu.classList.add('bounce-happy');
+        dudu.classList.add('bounce-happy');
+        text.textContent = "Woohoo!! Happy Birthday!! 🥳🎉";
+        burstConfetti(200);
+      }, 7200);
+
+      setTimeout(() => {
+        showScreen('scene4');
+      }, 10400);
+    }
+
+    let firstGiftOpened = false;
+    document.querySelectorAll('.gift-box').forEach(gift => {
+      gift.addEventListener('click', () => {
+        if (gift.classList.contains('opened')) return;
+        gift.classList.add('opened');
+        playPop();
+        burstConfetti(75);
+
+        const items = gift.dataset.items.split(' ');
+        gift.textContent = items[0];
+
+        const tray = document.getElementById('unlocked-tray');
+        if (!firstGiftOpened) {
+          tray.innerHTML = '';
+          firstGiftOpened = true;
+        }
+
+        items.forEach((item, i) => {
+          setTimeout(() => {
+            const s = document.createElement('div');
+            s.className = 'flying-item';
+            s.textContent = item;
+            const rect = gift.getBoundingClientRect();
+            s.style.left = (rect.left + 22) + 'px';
+            s.style.top = (rect.top + 22) + 'px';
+            const angle = (Math.random() - 0.5) * 140;
+            const dist = 100 + Math.random() * 90;
+            s.style.setProperty('--tx', Math.sin(angle * Math.PI / 180) * dist + 'px');
+            s.style.setProperty('--ty', -Math.abs(Math.cos(angle * Math.PI / 180) * dist) - 40 + 'px');
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 1400);
+
+            const badge = document.createElement('span');
+            badge.textContent = item;
+            tray.appendChild(badge);
+          }, i * 110);
+        });
+      });
+    });
+
+    const modal = document.getElementById('modal');
+    document.getElementById('edit-trigger').addEventListener('click', () => {
+      document.getElementById('input-name').value = CONFIG.birthdayPersonName;
+      CONFIG.balloons.forEach((b, i) => {
+        document.getElementById(`msg-${i}`).value = b.message;
+      });
+      modal.classList.add('open');
+    });
+
+    [0, 1, 2].forEach(i => {
+      document.getElementById(`file-${i}`).addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          CONFIG.balloons[i].photo = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    document.getElementById('save-custom').addEventListener('click', () => {
+      CONFIG.birthdayPersonName = document.getElementById('input-name').value.trim() || "Friend";
+      [0, 1, 2].forEach(i => {
+        CONFIG.balloons[i].message = document.getElementById(`msg-${i}`).value;
+      });
+      try {
+        localStorage.setItem('bubu_dudu_cozy_bday', JSON.stringify(CONFIG));
+      } catch (e) {}
+      renderCharacters();
+      modal.classList.remove('open');
+    });
+  </script>
+</body>
+</html>
